@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>گنجینه ابیات | آرشیو شعر فارسی و استوری‌ساز</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <div class="brand">
+        <h1>گنجینه ابیات</h1>
+        <p class="subtitle">آرشیو شعر فارسی با خروجی آنی استوری</p>
+      </div>
+      <div class="header-actions">
+        <span id="dataSourceBadge" class="status-badge" title="وضعیت اتصال داده">در حال بارگذاری...</span>
+        <button id="tokenSettingsBtn" type="button" class="btn btn-ghost" title="تنظیم توکن مدیر">
+          کلید ادمین
+        </button>
+        <button id="openAddModalBtn" type="button" class="btn btn-primary">
+          + افزودن شعر
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container main-content">
+    <section class="filters-panel" aria-label="جستجو و فیلترها">
+      <div class="search-top-row">
+        <div class="field field-search">
+          <label for="searchInput">جستجو در ابیات و شاعران</label>
+          <input
+            id="searchInput"
+            type="search"
+            placeholder="بخشی از مصرع یا نام شاعر را بنویسید..."
+            autocomplete="off"
+          />
+        </div>
+
+        <div class="active-filter-pills">
+          <button id="poetPillBtn" type="button" class="filter-pill is-poet" title="مشاهده فهرست شاعران">
+            شاعر: همه
+          </button>
+          <button id="startPillBtn" type="button" class="filter-pill is-start" title="کلیک برای لغو فیلتر حرف آغازین">
+            آغازین: همه
+          </button>
+          <button id="endPillBtn" type="button" class="filter-pill is-end" title="کلیک برای لغو فیلتر حرف پایانی">
+            پایانی: همه
+          </button>
+        </div>
+      </div>
+
+      <div class="alphabet-section">
+        <div class="alphabet-block">
+          <div class="alphabet-label">انتخاب حرف آغازین (کلیک مجدد برای لغو):</div>
+          <div id="startLetterGrid" class="alphabet-grid is-start" role="group" aria-label="انتخاب حرف آغازین"></div>
+        </div>
+
+        <div class="alphabet-block">
+          <div class="alphabet-label">انتخاب حرف پایانی (اختیاری — قابل ترکیب همزمان با حرف آغازین):</div>
+          <div id="endLetterGrid" class="alphabet-grid is-end" role="group" aria-label="انتخاب حرف پایانی"></div>
+        </div>
+      </div>
+
+      <div class="filters-footer">
+        <p id="resultsSummary" class="results-summary">در حال دریافت ابیات...</p>
+        <div class="filters-footer-actions">
+          <button id="resetFiltersBtn" type="button" class="btn btn-ghost btn-sm" hidden>
+            پاک کردن فیلترها
+          </button>
+          <button id="refreshBtn" type="button" class="btn btn-ghost btn-sm">
+            بروزرسانی
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <div class="view-tabs" role="tablist" aria-label="نحوه نمایش">
+      <button id="tabPoemsBtn" type="button" role="tab" aria-selected="true" class="view-tab is-active">
+        ابیات (<span id="tabPoemsCount">۰</span>)
+      </button>
+      <button id="tabPoetsBtn" type="button" role="tab" aria-selected="false" class="view-tab">
+        فهرست شاعران (<span id="tabPoetsCount">۰</span>)
+      </button>
+    </div>
+
+    <!-- نمای کارت‌های ابیات -->
+    <section id="poemsView">
+      <div id="poemsGrid" class="poems-grid" aria-live="polite"></div>
+
+      <div id="emptyState" class="empty-state" hidden>
+        <p>شعری با فیلترهای انتخاب‌شده پیدا نشد.</p>
+        <button id="emptyResetBtn" type="button" class="btn btn-ghost">نمایش همه ابیات</button>
+      </div>
+    </section>
+
+    <!-- نمای جدول شاعران -->
+    <section id="poetsView" class="poets-directory" hidden>
+      <div class="poets-toolbar">
+        <div id="poetGroupTabs" class="poet-group-tabs" role="group" aria-label="دسته‌بندی شاعران">
+          <button type="button" class="group-pill is-active" data-poet-group="all">همه شاعران</button>
+          <button type="button" class="group-pill" data-poet-group="prolific">پربسامد (۵ شعر و بیشتر)</button>
+          <button type="button" class="group-pill" data-poet-group="few">کم‌شعر (۱ تا ۴ شعر)</button>
+          <button type="button" class="group-pill" data-poet-group="unknown">نامشخص و لاادری</button>
+        </div>
+        <input
+          id="poetTableSearch"
+          type="search"
+          class="poet-table-search"
+          placeholder="فیلتر نام شاعر..."
+          autocomplete="off"
+        />
+      </div>
+
+      <div class="poets-table-wrap">
+        <table class="poets-table">
+          <thead>
+            <tr>
+              <th class="col-row">ردیف</th>
+              <th class="col-name">نام شاعر</th>
+              <th class="col-sample">نمونه مطلع</th>
+              <th class="col-count">تعداد شعر</th>
+              <th class="col-arrow" aria-label="انتخاب"></th>
+            </tr>
+          </thead>
+          <tbody id="poetsTableBody"></tbody>
+        </table>
+        <div id="poetsEmptyState" class="empty-state" hidden>
+          <p>شاعری با این عنوان پیدا نشد.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- مودال افزودن شعر جدید -->
+  <div id="addPoemModal" class="modal-backdrop" hidden>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="addModalTitle">
+      <div class="modal-header">
+        <h2 id="addModalTitle">افزودن مصرع یا بیت جدید</h2>
+        <button type="button" class="icon-btn" data-close-modal="addPoemModal" aria-label="بستن">×</button>
+      </div>
+      <form id="addPoemForm" class="modal-body">
+        <div class="field">
+          <label for="newPoetInput">نام شاعر (در صورت خالی بودن «نامشخص» ثبت می‌شود)</label>
+          <input id="newPoetInput" type="text" list="poetsDatalist" placeholder="مثلاً: حافظ" />
+          <datalist id="poetsDatalist"></datalist>
+        </div>
+
+        <div class="lines-inputs-header">
+          <span>مصرع‌ها (۱ تا ۴ مصرع)</span>
+          <button id="addLineFieldBtn" type="button" class="btn btn-ghost btn-sm">+ افزودن مصرع</button>
+        </div>
+        <div id="newLinesContainer" class="new-lines-container"></div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn btn-ghost" data-close-modal="addPoemModal">انصراف</button>
+          <button id="submitAddPoemBtn" type="submit" class="btn btn-primary">ثبت در شیت</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- مودال دریافت/مدیریت توکن ادمین -->
+  <div id="tokenModal" class="modal-backdrop" hidden>
+    <div class="modal modal-sm" role="dialog" aria-modal="true" aria-labelledby="tokenModalTitle">
+      <div class="modal-header">
+        <h2 id="tokenModalTitle">توکن مدیر (ADMIN_TOKEN)</h2>
+        <button type="button" class="icon-btn" data-close-modal="tokenModal" aria-label="بستن">×</button>
+      </div>
+      <form id="tokenForm" class="modal-body">
+        <p class="modal-hint">
+          برای افزودن یا حذف ابیات، توکن تنظیم‌شده در Google Apps Script را وارد کنید. این توکن فقط در مرورگر خودتان (`localStorage`) ذخیره می‌شود.
+        </p>
+        <div class="field">
+          <label for="adminTokenInput">توکن ادمین</label>
+          <input id="adminTokenInput" type="password" placeholder="ADMIN_TOKEN را وارد کنید..." autocomplete="off" />
+        </div>
+        <div class="modal-footer modal-footer-between">
+          <button id="clearTokenBtn" type="button" class="btn btn-danger-ghost btn-sm">حذف توکن</button>
+          <div class="modal-footer-group">
+            <button type="button" class="btn btn-ghost" data-close-modal="tokenModal">انصراف</button>
+            <button type="submit" class="btn btn-primary">ذخیره</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- مودال پیش‌نمایش و دانلود استوری -->
+  <div id="storyModal" class="modal-backdrop" hidden>
+    <div class="modal modal-story" role="dialog" aria-modal="true" aria-labelledby="storyModalTitle">
+      <div class="modal-header">
+        <h2 id="storyModalTitle">پیش‌نمایش استوری (<span dir="ltr">1080×1920</span>)</h2>
+        <button type="button" class="icon-btn" data-close-modal="storyModal" aria-label="بستن">×</button>
+      </div>
+      <div class="modal-body story-modal-body">
+        <div class="story-preview-frame">
+          <img id="storyPreviewImg" alt="پیش‌نمایش استوری شعر" />
+        </div>
+        <div class="story-meta">
+          <p id="storyFileLabel" class="story-file-label"></p>
+          <div class="modal-footer-group">
+            <button type="button" class="btn btn-ghost" data-close-modal="storyModal">بستن</button>
+            <a id="storyDownloadLink" class="btn btn-primary" download="story.png">دانلود مجدد PNG</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="toastContainer" class="toast-container" aria-live="polite"></div>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>
