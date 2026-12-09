@@ -1,10 +1,7 @@
-// پیکربندی اتصال به بک‌اند Google Apps Script و تنظیمات موتور ساخت استوری
 export const APP_CONFIG = {
-  // آدرس Web App منتشرشده در Google Apps Script را اینجا قرار دهید:
-  // مثال: "https://script.google.com/macros/s/AKfycb.../exec"
-  WEB_APP_URL: "",
 
-  // مسیر فایل محلی جایگزین در صورت نبود یا خطای اتصال به API
+  WEB_APP_URL: "https://script.google.com/macros/s/AKfycbzFYjGKJ8SgCDLApEJ_LH00zg3Kb_hZ0nk5OgWN8zIV24zeQqK75MGmQpGDZbD7RzzG/exec",
+
   FALLBACK_DATA_URL: "./data/poems.json",
 
   // کلید ذخیره توکن مدیر در localStorage مرورگر
